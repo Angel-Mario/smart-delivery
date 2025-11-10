@@ -22,8 +22,31 @@
       "!**/.source"
     ]
   },
-  "extends": [
-    "ultracite/core",
-    "ultracite/next"
-  ]
+  "linter": {
+    "enabled": true,
+    "includes": [],
+    "rules": {
+      "nursery": {
+        "useSortedClasses": {
+          "level": "warn",
+          "fix": "safe",
+          "options": {
+            "functions": ["clsx", "cva", "cn"]
+          }
+        }
+      },
+      "correctness": {
+        "noChildrenProp": "off"
+      },
+      "recommended": true,
+      "style": {
+        "noNestedTernary": "off",
+        "useFilenamingConvention": "off"
+      },
+      "suspicious": {
+        "noConsole": "warn"
+      }
+    }
+  },
+  "extends": ["ultracite/core", "ultracite/next"]
 }
