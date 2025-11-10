@@ -7,13 +7,13 @@ settings:
 catalogs:
   default:
     '@types/node':
-      specifier: ^20
+      specifier: ^20.19.24
       version: 20.19.24
     convex:
-      specifier: ^1.27.0
+      specifier: ^1.28.2
       version: 1.28.2
     typescript:
-      specifier: ^5
+      specifier: ^5.9.3
       version: 5.9.3
 
 importers:
@@ -27,10 +27,10 @@ importers:
         specifier: ^9.1.7
         version: 9.1.7
       lint-staged:
-        specifier: ^16.1.2
+        specifier: ^16.2.6
         version: 16.2.6
       turbo:
-        specifier: ^2.5.4
+        specifier: ^2.6.0
         version: 2.6.0
       ultracite:
         specifier: 6.3.2
