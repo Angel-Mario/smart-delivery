@@ -1,0 +1,99 @@
+"use client";
+
+import { useAuthActions } from "@convex-dev/auth/react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+import type z from "zod";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Field,
+  FieldContent,
+  FieldError,
+  FieldLabel,
+  Input,
+} from "@/components/ui";
+import { LoginSchema } from "@/schemas";
+
+export const LoginForm = () => {
+  const form = useForm<z.infer<typeof LoginSchema>>({
+    resolver: zodResolver(LoginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+  const { signIn } = useAuthActions();
+
+  function onSubmit(data: z.infer<typeof LoginSchema>) {
+    console.log(JSON.stringify(data, null, 2));
+    signIn("password", { ...data, flow: "signIn" });
+  }
+
+  return (
+    <Card className="relative rounded-2xl border-0 bg-neutral-900 px-4 opacity-75 backdrop-blur-lg">
+      <CardHeader>
+        <CardTitle className="select-none p-2 text-center font-bold text-4xl">
+          Login
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col items-center space-y-2">
+        <form
+          className="min-h-54 w-full space-y-6"
+          onSubmit={form.handleSubmit(onSubmit)}
+        >
+          <Field>
+            <FieldLabel>Correo Electrónico</FieldLabel>
+            <FieldContent>
+              <Controller
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <Input placeholder="correo@gmail.com" {...field} />
+                )}
+              />
+              <FieldError
+                errors={
+                  form.formState.errors.email
+                    ? [form.formState.errors.email]
+                    : undefined
+                }
+              />
+            </FieldContent>
+          </Field>
+
+          <Field>
+            <FieldLabel>Contraseña</FieldLabel>
+            <FieldContent>
+              <Controller
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <Input placeholder="********" type="password" {...field} />
+                )}
+              />
+              <FieldError
+                errors={
+                  form.formState.errors.password
+                    ? [form.formState.errors.password]
+                    : undefined
+                }
+              />
+            </FieldContent>
+          </Field>
+
+          <Button
+            className="w-full cursor-pointer"
+            type="submit"
+            variant={form.formState.isValid ? "default" : "secondary"}
+          >
+            Iniciar sesión
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+};

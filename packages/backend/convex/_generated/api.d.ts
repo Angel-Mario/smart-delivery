@@ -8,7 +8,10 @@
  * @module
  */
 
+import type * as CustomPassword from "../CustomPassword.js";
+import type * as auth from "../auth.js";
 import type * as healthCheck from "../healthCheck.js";
+import type * as http from "../http.js";
 import type * as todos from "../todos.js";
 
 import type {
@@ -26,7 +29,10 @@ import type {
  * ```
  */
 declare const fullApi: ApiFromModules<{
+  CustomPassword: typeof CustomPassword;
+  auth: typeof auth;
   healthCheck: typeof healthCheck;
+  http: typeof http;
   todos: typeof todos;
 }>;
 declare const fullApiWithMounts: typeof fullApi;
