@@ -10,3 +10,6 @@ catalog:
 ignoredBuiltDependencies:
   - esbuild
   - sharp
+
+onlyBuiltDependencies:
+  - bcrypt

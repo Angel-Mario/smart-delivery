@@ -2,6 +2,7 @@
 
 import { useAuthActions } from "@convex-dev/auth/react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useConvexAuth } from "convex/react";
 import { Controller, useForm } from "react-hook-form";
 import type z from "zod";
 import {
@@ -27,17 +28,23 @@ export const LoginForm = () => {
     },
   });
   const { signIn } = useAuthActions();
+  const { isLoading, isAuthenticated } = useConvexAuth();
 
-  function onSubmit(data: z.infer<typeof LoginSchema>) {
+  async function onSubmit(data: z.infer<typeof LoginSchema>) {
     console.log(JSON.stringify(data, null, 2));
-    signIn("password", { ...data, flow: "signIn" });
+    await signIn("password", { ...data, flow: "signIn" });
   }
 
   return (
     <Card className="relative rounded-2xl border-0 bg-neutral-900 px-4 opacity-75 backdrop-blur-lg">
       <CardHeader>
         <CardTitle className="select-none p-2 text-center font-bold text-4xl">
-          Login
+          Login{" "}
+          {isLoading
+            ? "(Cargando...)"
+            : isAuthenticated
+              ? "(Autenticado)"
+              : "(No Autenticado)"}
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col items-center space-y-2">

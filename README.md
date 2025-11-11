@@ -62,3 +62,5 @@ my-better-t-app/
 - `pnpm run dev:web`: Start only the web application
 - `pnpm run dev:setup`: Setup and configure your Convex project
 - `pnpm run check-types`: Check TypeScript types across all apps
+
+- `pnpx convex run createAdminIfNotExists \ --email admin@smartdelivery.com \  --password Admin1234`: Create a Sample Admin

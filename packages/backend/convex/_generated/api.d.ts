@@ -10,9 +10,13 @@
 
 import type * as CustomPassword from "../CustomPassword.js";
 import type * as auth from "../auth.js";
+import type * as deliveryHistory from "../deliveryHistory.js";
 import type * as healthCheck from "../healthCheck.js";
 import type * as http from "../http.js";
+import type * as orders from "../orders.js";
+import type * as products from "../products.js";
 import type * as todos from "../todos.js";
+import type * as users from "../users.js";
 
 import type {
   ApiFromModules,
@@ -31,9 +35,13 @@ import type {
 declare const fullApi: ApiFromModules<{
   CustomPassword: typeof CustomPassword;
   auth: typeof auth;
+  deliveryHistory: typeof deliveryHistory;
   healthCheck: typeof healthCheck;
   http: typeof http;
+  orders: typeof orders;
+  products: typeof products;
   todos: typeof todos;
+  users: typeof users;
 }>;
 declare const fullApiWithMounts: typeof fullApi;
 

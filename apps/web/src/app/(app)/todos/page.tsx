@@ -2,7 +2,7 @@
 
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import type { Id } from "@my-better-t-app/backend/convex/_generated/dataModel";
-import { useMutation, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { Loader2, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,8 @@ export default function TodosPage() {
   const toggleTodoMutation = useMutation(api.todos.toggle);
   const deleteTodoMutation = useMutation(api.todos.deleteTodo);
 
+const user = useQuery(api.users.currentUser);
+
   const handleAddTodo = async (e: React.FormEvent) => {
     e.preventDefault();
     const text = newTodoText.trim();
@@ -40,12 +42,15 @@ export default function TodosPage() {
     deleteTodoMutation({ id });
   };
 
+
+    const { isLoading, isAuthenticated} = useConvexAuth()
+
   return (
     <div className="mx-auto w-full max-w-md py-10">
       <Card>
         <CardHeader>
           <CardTitle>Todo List</CardTitle>
-          <CardDescription>Manage your tasks efficiently</CardDescription>
+          <CardDescription>Manage your tasks efficiently {isLoading ? "(Cargando...)" : isAuthenticated ? "(Autenticado)" : "(No Autenticado)"} Usuario actual {JSON.stringify(user)}</CardDescription>
         </CardHeader>
         <CardContent>
           <form
