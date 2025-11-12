@@ -1,7 +1,8 @@
 "use client";
 
+import { useAuthActions } from "@convex-dev/auth/react";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
-import { useQuery } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import {
   ClipboardEditIcon,
   LayoutDashboard,
@@ -19,6 +20,7 @@ const navigationMenuItems = [
 ];
 export default function Layout({ children }: { children: React.ReactNode }) {
   const user = useQuery(api.users.currentUser);
+  const { signOut } = useAuthActions();
 
   return (
     <section className="mx-5">
@@ -29,8 +31,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
         <div className="ml-auto flex flex-row items-center gap-4">
           <ModeToggle></ModeToggle>
-          Usuario: {user?.name}
-          <Button className="cursor-pointer" variant={"default"}>
+          <Button disabled variant={"outline"}>
+            Usuario: {user?.name}
+          </Button>
+          <Button
+            className="cursor-pointer"
+            onClick={() => signOut()}
+            variant={"default"}
+          >
             <LogOut></LogOut>
             Cerrar sesión
           </Button>

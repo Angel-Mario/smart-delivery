@@ -13,6 +13,8 @@ import type * as auth from "../auth.js";
 import type * as deliveryHistory from "../deliveryHistory.js";
 import type * as healthCheck from "../healthCheck.js";
 import type * as http from "../http.js";
+import type * as internal_createUserAsAdmin from "../internal/createUserAsAdmin.js";
+import type * as internal_hashPassword from "../internal/hashPassword.js";
 import type * as orders from "../orders.js";
 import type * as products from "../products.js";
 import type * as todos from "../todos.js";
@@ -38,6 +40,8 @@ declare const fullApi: ApiFromModules<{
   deliveryHistory: typeof deliveryHistory;
   healthCheck: typeof healthCheck;
   http: typeof http;
+  "internal/createUserAsAdmin": typeof internal_createUserAsAdmin;
+  "internal/hashPassword": typeof internal_hashPassword;
   orders: typeof orders;
   products: typeof products;
   todos: typeof todos;

@@ -17,6 +17,7 @@ import {
   FieldLabel,
   Input,
 } from "@/components/ui";
+import { Spinner } from "@/components/ui/spinner";
 import { LoginSchema } from "@/schemas";
 
 export const LoginForm = () => {
@@ -31,23 +32,25 @@ export const LoginForm = () => {
   const { isLoading, isAuthenticated } = useConvexAuth();
 
   async function onSubmit(data: z.infer<typeof LoginSchema>) {
-    console.log(JSON.stringify(data, null, 2));
-    await signIn("password", { ...data, flow: "signIn" });
+    try {
+      await signIn("password", { ...data, flow: "signIn" });
+    } catch (error) {
+      form.setError("root", {
+        type: "server",
+        message: "Usuario o Contraseña incorrectos",
+      });
+    }
   }
 
   return (
-    <Card className="relative rounded-2xl border-0 bg-neutral-900 px-4 opacity-75 backdrop-blur-lg">
+    <Card className="relative rounded-2xl border-0  px-4 opacity-75 backdrop-blur-lg">
       <CardHeader>
         <CardTitle className="select-none p-2 text-center font-bold text-4xl">
-          Login{" "}
-          {isLoading
-            ? "(Cargando...)"
-            : isAuthenticated
-              ? "(Autenticado)"
-              : "(No Autenticado)"}
+          Login
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col items-center space-y-2">
+        {isLoading ? <Spinner /> : null}
         <form
           className="min-h-54 w-full space-y-6"
           onSubmit={form.handleSubmit(onSubmit)}
@@ -92,6 +95,13 @@ export const LoginForm = () => {
             </FieldContent>
           </Field>
 
+          <FieldError
+            errors={
+              form.formState.errors.root
+                ? [form.formState.errors.root]
+                : undefined
+            }
+          />
           <Button
             className="w-full cursor-pointer"
             type="submit"
