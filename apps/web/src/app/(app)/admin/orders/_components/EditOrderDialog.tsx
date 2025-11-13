@@ -32,7 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CreateOrderSchema } from "@/schemas";
+import { EditOrderSchema } from "@/schemas";
 
 export function EditOrderDialog({
   order,
@@ -44,10 +44,10 @@ export function EditOrderDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const updateOrder = useMutation(api.orders.updateOrder);
-  const form = useForm<z.infer<typeof CreateOrderSchema>>({
-    resolver: zodResolver(CreateOrderSchema),
+  const form = useForm<z.infer<typeof EditOrderSchema>>({
+    resolver: zodResolver(EditOrderSchema),
     defaultValues: {
-      orderNumber: order.orderNumber,
+      orderId: order._id,
       customerName: order.customerName,
       customerEmail: order.customerEmail,
       customerPhone: order.customerPhone,
@@ -59,7 +59,7 @@ export function EditOrderDialog({
 
   useEffect(() => {
     form.reset({
-      orderNumber: order.orderNumber,
+      orderId: order._id,
       customerName: order.customerName,
       customerEmail: order.customerEmail,
       customerPhone: order.customerPhone,
@@ -69,7 +69,7 @@ export function EditOrderDialog({
     });
   }, [order, form]);
 
-  async function handleSubmit(data: z.infer<typeof CreateOrderSchema>) {
+  async function handleSubmit(data: z.infer<typeof EditOrderSchema>) {
     try {
       await updateOrder({
         orderId: order._id,
@@ -78,6 +78,7 @@ export function EditOrderDialog({
         customerPhone: data.customerPhone,
         deliveryAddress: data.deliveryAddress,
         totalAmount: data.totalAmount,
+        status: data.status,
       });
 
       onOpenChange(false);
@@ -104,7 +105,12 @@ export function EditOrderDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form className="space-y-4" onSubmit={form.handleSubmit(handleSubmit)}>
+        <form
+          className="space-y-4"
+          onSubmit={form.handleSubmit(handleSubmit, (e) => {
+            console.log("Error:", e);
+          })}
+        >
           <div className="grid grid-cols-2 gap-4">
             <Field>
               <FieldLabel>Nombre del Cliente</FieldLabel>

@@ -1,10 +1,16 @@
 import z from "zod";
 
+export const OrderItemSchema = z.object({
+  productId: z.string(),
+  quantity: z
+    .number()
+    .int("La cantidad debe ser un número entero")
+    .min(1, "La cantidad debe ser al menos 1")
+    .max(999999, "La cantidad es demasiado alta"),
+  price: z.number().min(0, "El precio no puede ser negativo"),
+});
+
 export const CreateOrderSchema = z.object({
-  orderNumber: z
-    .string()
-    .min(1, "El número de orden es requerido")
-    .max(50, "El número de orden es demasiado largo"),
   customerName: z
     .string()
     .min(2, "El nombre del cliente debe tener al menos 2 caracteres")
@@ -30,6 +36,10 @@ export const CreateOrderSchema = z.object({
     .number()
     .min(0, "El monto no puede ser negativo")
     .max(999999, "El monto es demasiado alto"),
+  items: z
+    .array(OrderItemSchema)
+    .min(1, "Debes agregar al menos un producto a la orden"),
 });
 
 export type CreateOrderInput = z.infer<typeof CreateOrderSchema>;
+export type OrderItem = z.infer<typeof OrderItemSchema>;

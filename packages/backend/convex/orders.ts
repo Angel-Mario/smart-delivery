@@ -61,6 +61,30 @@ export const createOrder = mutation({
     totalAmount: v.number(),
   },
   async handler(ctx, args) {
+    console.log("Creacion de ORden iniciadas");
+    // Validar que todos los productos existan y tengan suficiente stock
+    for (const item of args.items) {
+      const product = await ctx.db.get(item.productId);
+      if (!product)
+        throw new Error(`Producto no encontrado: ${item.productId}`);
+      if (product.quantity < item.quantity) {
+        throw new Error(
+          `Stock insuficiente para ${product.name}. Stock disponible: ${product.quantity}, solicitado: ${item.quantity}`
+        );
+      }
+    }
+
+    // Descontar el stock de cada producto
+    for (const item of args.items) {
+      const product = await ctx.db.get(item.productId);
+      if (product) {
+        await ctx.db.patch(item.productId, {
+          quantity: product.quantity - item.quantity,
+          updatedAt: Date.now(),
+        });
+      }
+    }
+
     const orderNumber = `ORD-${Date.now()}`;
     return await ctx.db.insert("orders", {
       orderNumber,
@@ -131,8 +155,18 @@ export const updateOrder = mutation({
     customerPhone: v.optional(v.string()),
     deliveryAddress: v.optional(v.string()),
     totalAmount: v.optional(v.number()),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("confirmed"),
+      v.literal("ready"),
+      v.literal("in_transit"),
+      v.literal("delivered"),
+      v.literal("cancelled")
+    ),
   },
   async handler(ctx, args) {
+    console.log("Actualizando orden...", args);
+
     const { orderId, ...updates } = args;
     const order = await ctx.db.get(orderId);
     if (!order) throw new Error("Order not found");

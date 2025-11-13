@@ -12,7 +12,7 @@ import {
   useReactTable,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { ChevronDown, Edit2, Trash2 } from "lucide-react";
+import { ChevronDown, Edit2, Trash2, Truck } from "lucide-react";
 import * as React from "react";
 import { ConfirmDeleteDialog, MakeColumnHeader } from "@/components/shared";
 import { TableGenericBody } from "@/components/shared/TableGenericBody";
@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Table } from "@/components/ui/table";
+import AssignDeliveryDialog from "./AssignDeliveryDialog";
 import { CreateOrderDialog } from "./CreateOrderDialog";
 import { EditOrderDialog } from "./EditOrderDialog";
 
@@ -180,6 +181,17 @@ export default function OrdersTable({
             >
               <Edit2 className="h-4 w-4" />
             </Button>
+
+            <AssignDeliveryDialog orderId={order._id}>
+              <Button
+                className="h-8 w-8 p-0"
+                disabled={!!order.assignedDeliveryId}
+                size="sm"
+                variant="ghost"
+              >
+                <Truck className="h-4 w-4" />
+              </Button>
+            </AssignDeliveryDialog>
 
             <ConfirmDeleteDialog
               description={`La orden "${order.orderNumber}" será eliminada permanentemente. Esta acción no se puede deshacer.`}
