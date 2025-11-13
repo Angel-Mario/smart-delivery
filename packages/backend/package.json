@@ -16,6 +16,7 @@
     "@auth/core": "0.37.0",
     "bcryptjs": "^3.0.3",
     "convex": "catalog:",
+    "lucia": "^3.2.2",
     "zod": "^4.1.12"
   }
 }

@@ -157,6 +157,9 @@ importers:
       convex:
         specifier: 'catalog:'
         version: 1.28.2(react@19.2.0)
+      lucia:
+        specifier: ^3.2.2
+        version: 3.2.2
       zod:
         specifier: ^4.1.12
         version: 4.1.12

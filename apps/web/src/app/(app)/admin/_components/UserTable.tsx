@@ -3,7 +3,6 @@
 import {
   type ColumnDef,
   type ColumnFiltersState,
-  flexRender,
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
@@ -12,9 +11,12 @@ import {
   useReactTable,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { ArrowUpDown, ChevronDown, MoreHorizontal } from "lucide-react";
+import { ChevronDown, MoreHorizontal } from "lucide-react";
 import * as ReactTable from "react";
 import MakeColumnHeader from "@/components/shared/MakeColumnHeader";
+import { TableGenericBody } from "@/components/shared/TableGenericBody";
+import { TableGenericFooter } from "@/components/shared/TableGenericFooter";
+import { TableGenericHeader } from "@/components/shared/TableGenericHead";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -27,14 +29,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table } from "@/components/ui/table";
 import type { AddUserInput } from "./AddUserDialog";
 import AddUserDialog from "./AddUserDialog";
 import ConfirmDeleteDialog from "./ConfirmDeleteDialog";
@@ -53,7 +48,9 @@ export default function UserTable({
   onDeleteUsers,
 }: {
   users: User[];
-  onCreateUser: (input: AddUserInput) => Promise<any>;
+  onCreateUser: (
+    input: AddUserInput
+  ) => Promise<{ userId: string; password: string }>;
   onDeleteUsers: (ids: any[]) => Promise<void>;
 }) {
   const columns: ColumnDef<User>[] = [
@@ -141,12 +138,18 @@ export default function UserTable({
   const [columnVisibility, setColumnVisibility] =
     ReactTable.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = ReactTable.useState({});
+  const [pagination, setPagination] = ReactTable.useState({
+    pageIndex: 0,
+    pageSize: 10,
+  });
 
   const data = ReactTable.useMemo(() => users ?? [], [users]);
 
   const table = useReactTable({
     data,
     columns,
+    pageCount: Math.ceil((data?.length ?? 0) / pagination.pageSize),
+    onPaginationChange: setPagination,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
@@ -160,6 +163,7 @@ export default function UserTable({
       columnFilters,
       columnVisibility,
       rowSelection,
+      pagination,
     },
   });
 
@@ -228,78 +232,11 @@ export default function UserTable({
       </div>
       <div className="rounded-md border">
         <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <TableHead key={header.id}>
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
-                    </TableHead>
-                  );
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  data-state={row.getIsSelected() && "selected"}
-                  key={row.id}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  className="h-24 text-center"
-                  colSpan={columns.length}
-                >
-                  No results.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
+          <TableGenericHeader table={table} />
+          <TableGenericBody columns={columns} table={table} />
         </Table>
       </div>
-      <div className="flex items-center justify-end space-x-2 py-4">
-        <div className="flex-1 text-sm text-muted-foreground">
-          {table.getFilteredSelectedRowModel().rows.length} of{" "}
-          {table.getFilteredRowModel().rows.length} row(s) selected.
-        </div>
-        <div className="space-x-2">
-          <Button
-            disabled={!table.getCanPreviousPage()}
-            onClick={() => table.previousPage()}
-            size="sm"
-            variant="outline"
-          >
-            Previous
-          </Button>
-          <Button
-            disabled={!table.getCanNextPage()}
-            onClick={() => table.nextPage()}
-            size="sm"
-            variant="outline"
-          >
-            Next
-          </Button>
-        </div>
-      </div>
+      <TableGenericFooter pagination={pagination} table={table} />
     </div>
   );
 }

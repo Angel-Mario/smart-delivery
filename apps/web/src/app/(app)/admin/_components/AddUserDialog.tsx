@@ -36,7 +36,9 @@ export type AddUserInput = z.infer<typeof CreateUserSchema>;
 export default function AddUserDialog({
   onSubmit,
 }: {
-  onSubmit: (input: AddUserInput) => Promise<any>;
+  onSubmit: (
+    input: AddUserInput
+  ) => Promise<{ userId: string; password: string }>;
 }) {
   const [open, setOpen] = React.useState(false);
   const form = useForm<z.infer<typeof CreateUserSchema>>({
@@ -55,8 +57,7 @@ export default function AddUserDialog({
       form.reset({ name: "", email: "", role: "delivery" });
       if (res && (res as any).password) {
         toast.success("Usuario creado");
-        // eslint-disable-next-line no-alert
-        alert(`Usuario creado. Contraseña: ${(res as any).password}`);
+        alert(`Usuario creado. Contraseña: ${res.password}`);
       } else {
         toast.success("Usuario creado");
       }

@@ -2,11 +2,12 @@
 
 import { useAuthActions } from "@convex-dev/auth/react";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
-import { useConvexAuth, useQuery } from "convex/react";
+import { useQuery } from "convex/react";
 import {
   ClipboardEditIcon,
   LayoutDashboard,
   LogOut,
+  Package,
   UsersRound,
 } from "lucide-react";
 import { ModeToggle } from "@/components/mode-toggle";
@@ -15,6 +16,7 @@ import { Button } from "@/components/ui";
 
 const navigationMenuItems = [
   { title: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+  { title: "Productos", href: "/admin/products", icon: Package },
   { title: "Ordenes", href: "/admin/orders", icon: ClipboardEditIcon },
   { title: "Personal", href: "/admin/staff", icon: UsersRound },
 ];

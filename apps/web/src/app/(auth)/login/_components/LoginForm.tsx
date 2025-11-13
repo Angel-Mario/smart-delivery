@@ -35,6 +35,7 @@ export const LoginForm = () => {
     try {
       await signIn("password", { ...data, flow: "signIn" });
     } catch (error) {
+      console.error("Login error:", error);
       form.setError("root", {
         type: "server",
         message: "Usuario o Contraseña incorrectos",
