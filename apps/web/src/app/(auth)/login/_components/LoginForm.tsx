@@ -2,7 +2,10 @@
 
 import { useAuthActions } from "@convex-dev/auth/react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useConvexAuth } from "convex/react";
+import { api } from "@my-better-t-app/backend/convex/_generated/api";
+import { useConvexAuth, useQuery } from "convex/react";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import type z from "zod";
 import {
@@ -29,11 +32,32 @@ export const LoginForm = () => {
     },
   });
   const { signIn } = useAuthActions();
+  const user = useQuery(api.users.currentUser);
   const { isLoading, isAuthenticated } = useConvexAuth();
+  const router = useRouter();
+
+  useEffect(() => {}, [user]);
+
+  //
 
   async function onSubmit(data: z.infer<typeof LoginSchema>) {
     try {
       await signIn("password", { ...data, flow: "signIn" });
+
+      const cookie = await cookieStore.get("role");
+      if (user?.role === "admin") {
+        router.push("/admin/dashboard");
+      }
+      if (user?.role === "delivery") {
+        router.push("/delivery/dashboard");
+      }
+
+      if (cookie) {
+        if (cookie.value === "admin") router.push("/admin/dashboard");
+        if (cookie.value === "delivery") router.push("/delivery/dashboard");
+      }
+
+      // await fetch("/api/session/attach-role", { method: "POST" });
     } catch (error) {
       console.error("Login error:", error);
       form.setError("root", {
@@ -48,6 +72,7 @@ export const LoginForm = () => {
       <CardHeader>
         <CardTitle className="select-none p-2 text-center font-bold text-4xl">
           Login
+          {/* Login {JSON.stringify(user?.email) + "Email"} */}
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col items-center space-y-2">

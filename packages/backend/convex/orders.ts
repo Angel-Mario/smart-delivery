@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { getAuthUserId } from "@convex-dev/auth/server";
 
 export const getOrders = query({
   async handler(ctx) {
@@ -34,12 +35,13 @@ export const getOrdersByStatus = query({
 });
 
 export const getDeliveryOrders = query({
-  args: { deliveryPersonId: v.id("users") },
-  async handler(ctx, args) {
+  async handler(ctx) {
+    const userId = await getAuthUserId(ctx);
+    if(!userId) return []
     return await ctx.db
       .query("orders")
       .withIndex("by_deliveryId", (q) =>
-        q.eq("assignedDeliveryId", args.deliveryPersonId)
+        q.eq("assignedDeliveryId", userId)
       )
       .collect();
   },

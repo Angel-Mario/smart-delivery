@@ -22,6 +22,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -44,6 +50,7 @@ export default function ProductsTable({
   const [editingProduct, setEditingProduct] = React.useState<Product | null>(
     null
   );
+  const [modalImage, setModalImage] = React.useState<string | null>(null);
 
   const getStockStatus = (quantity: number) => {
     if (quantity === 0)
@@ -95,11 +102,20 @@ export default function ProductsTable({
         return (
           <div className="flex items-center justify-center py-4">
             {product.imageUrl ? (
-              <img
-                alt={product.name}
-                className="h-32 w-32 object-cover rounded"
-                src={product.imageUrl}
-              />
+              // Thumbnail: al hacer click abre dialog con la imagen ampliada
+              <button
+                aria-label={`Ver imagen de ${product.name}`}
+                className="rounded p-0"
+                onClick={() => setModalImage(product.imageUrl)}
+                type="button"
+              >
+                <img
+                  alt={product.name}
+                  className="h-32 w-32 object-cover rounded cursor-pointer"
+                  loading="lazy"
+                  src={product.imageUrl}
+                />
+              </button>
             ) : (
               <div className="flex h-32 w-32 items-center justify-center rounded bg-muted">
                 <ImageOff className="h-8 w-8 text-muted-foreground" />
@@ -323,6 +339,25 @@ export default function ProductsTable({
           product={editingProduct}
         />
       )}
+      {/* Dialog para ver la imagen ampliada */}
+      <Dialog
+        onOpenChange={(open) => !open && setModalImage(null)}
+        open={!!modalImage}
+      >
+        <DialogContent className="max-w-3xl">
+          <div className="flex flex-col items-center gap-4">
+            <DialogTitle>{/* opcional: título vacío o nombre */}</DialogTitle>
+            {modalImage && (
+              <img
+                alt="Imagen del producto"
+                className="w-full max-h-[80vh] object-contain"
+                src={modalImage}
+              />
+            )}
+          </div>
+          <DialogClose className="sr-only">Cerrar</DialogClose>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

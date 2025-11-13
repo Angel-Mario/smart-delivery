@@ -14,12 +14,7 @@ import {
 } from "@/components/ui/card";
 
 export default function DeliveryDashboard() {
-  const dbUser = useQuery(api.users.currentUser);
-  const deliveryOrders =
-    useQuery(
-      api.orders.getDeliveryOrders,
-      dbUser?._id ? { deliveryPersonId: dbUser._id as any } : "skip"
-    ) || [];
+  const deliveryOrders = useQuery(api.orders.getDeliveryOrders) || [];
 
   const stats = {
     total: deliveryOrders.length,

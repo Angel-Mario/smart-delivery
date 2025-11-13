@@ -3,13 +3,8 @@
 import { useAuthActions } from "@convex-dev/auth/react";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import { useQuery } from "convex/react";
-import {
-  ClipboardEditIcon,
-  LayoutDashboard,
-  LogOut,
-  Package,
-  UsersRound,
-} from "lucide-react";
+import { ClipboardEditIcon, LayoutDashboard, LogOut } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { ModeToggle } from "@/components/mode-toggle";
 import { NavigationMenuWithActiveItem } from "@/components/shared/NavigationMenuWithActiveItem";
 import { Button } from "@/components/ui";
@@ -20,6 +15,7 @@ const navigationMenuItems = [
 ];
 export default function Layout({ children }: { children: React.ReactNode }) {
   const user = useQuery(api.users.currentUser);
+  const router = useRouter();
   const { signOut } = useAuthActions();
 
   return (
@@ -36,7 +32,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </Button>
           <Button
             className="cursor-pointer"
-            onClick={() => signOut()}
+            onClick={async () => {
+              await fetch("/api/session/clear", { method: "POST" });
+              await signOut();
+              router.push("/login");
+            }}
             variant={"default"}
           >
             <LogOut></LogOut>
