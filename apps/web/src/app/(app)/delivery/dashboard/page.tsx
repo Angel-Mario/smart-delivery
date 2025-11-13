@@ -40,24 +40,24 @@ export default function DeliveryDashboard() {
 
   return (
     <div className="p-6 md:p-8">
-      <h1 className="text-3xl font-bold text-white mb-8">My Deliveries</h1>
+      <h1 className="text-3xl font-bold  mb-8">Mis Entregas</h1>
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-        <Card className="bg-slate-800 border-slate-700">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-slate-300 text-sm font-medium">
-              Total Orders
+            <CardTitle className=" text-sm font-medium">
+              Ordenes Totales
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-white">{stats.total}</div>
+            <div className="text-2xl font-bold ">{stats.total}</div>
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-800 border-slate-700">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-slate-300 text-sm font-medium">
+            <CardTitle className=" text-sm font-medium">
               Pending Pickup
             </CardTitle>
           </CardHeader>
@@ -68,11 +68,9 @@ export default function DeliveryDashboard() {
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-800 border-slate-700">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-slate-300 text-sm font-medium">
-              In Transit
-            </CardTitle>
+            <CardTitle className=" text-sm font-medium">En Tránsito</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-orange-400">
@@ -81,11 +79,9 @@ export default function DeliveryDashboard() {
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-800 border-slate-700">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-slate-300 text-sm font-medium">
-              Completed
-            </CardTitle>
+            <CardTitle className=" text-sm font-medium">Completadas</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-400">
@@ -96,18 +92,18 @@ export default function DeliveryDashboard() {
       </div>
 
       {/* Orders List */}
-      <Card className="bg-slate-800 border-slate-700">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-white">Assigned Orders</CardTitle>
+          <CardTitle className="">Ordenes Asignadas</CardTitle>
           <CardDescription className="text-slate-400">
-            Manage and track your deliveries
+            Gestiona y realiza el seguimiento de tus entregas
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
             {deliveryOrders.length === 0 ? (
               <p className="text-slate-400 text-center py-8">
-                No orders assigned yet
+                No hay ordenes asignadas
               </p>
             ) : (
               deliveryOrders.map((order) => (
@@ -117,14 +113,12 @@ export default function DeliveryDashboard() {
                   passHref
                   prefetch={false}
                 >
-                  <div className="p-4 bg-slate-700 hover:bg-slate-600 rounded-lg transition-colors cursor-pointer">
+                  <div className="p-4  hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-3">
                         <Truck className="h-5 w-5 text-slate-400" />
                         <div>
-                          <p className="text-white font-medium">
-                            {order.orderNumber}
-                          </p>
+                          <p className=" font-medium">{order.orderNumber}</p>
                           <p className="text-slate-400 text-sm">
                             {order.customerName}
                           </p>

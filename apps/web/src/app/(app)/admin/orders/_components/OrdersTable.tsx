@@ -29,23 +29,15 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Table } from "@/components/ui/table";
+import {
+  getStatusClassName,
+  ORDER_STATUS_LABELS,
+} from "@/lib/constants/order-status";
 import AssignDeliveryDialog from "./AssignDeliveryDialog";
 import { CreateOrderDialog } from "./CreateOrderDialog";
 import { EditOrderDialog } from "./EditOrderDialog";
 
 type Order = Doc<"orders">;
-
-const STATUS_COLORS: Record<string, { color: string; label: string }> = {
-  pending: { color: "bg-yellow-500/10 text-yellow-400", label: "Pendiente" },
-  confirmed: { color: "bg-blue-500/10 text-blue-400", label: "Confirmada" },
-  ready: { color: "bg-purple-500/10 text-purple-400", label: "Lista" },
-  in_transit: {
-    color: "bg-orange-500/10 text-orange-400",
-    label: "En tránsito",
-  },
-  delivered: { color: "bg-green-500/10 text-green-400", label: "Entregada" },
-  cancelled: { color: "bg-red-500/10 text-red-400", label: "Cancelada" },
-};
 
 export default function OrdersTable({
   orders,
@@ -87,7 +79,7 @@ export default function OrdersTable({
         </div>
       ),
       cell: ({ row }) => (
-        <div className="text-center font-mono text-sm">
+        <div className="text-center font-mono">
           {row.getValue("orderNumber")}
         </div>
       ),
@@ -107,9 +99,7 @@ export default function OrdersTable({
         <div className="text-center">{MakeColumnHeader(column, "Email")}</div>
       ),
       cell: ({ row }) => (
-        <div className="text-center text-sm">
-          {row.getValue("customerEmail")}
-        </div>
+        <div className="text-center">{row.getValue("customerEmail")}</div>
       ),
     },
     {
@@ -120,9 +110,7 @@ export default function OrdersTable({
         </div>
       ),
       cell: ({ row }) => (
-        <div className="text-center text-sm">
-          {row.getValue("customerPhone")}
-        </div>
+        <div className="text-center">{row.getValue("customerPhone")}</div>
       ),
     },
     {
@@ -144,11 +132,12 @@ export default function OrdersTable({
       ),
       cell: ({ row }) => {
         const status = row.getValue("status") as string;
-        const statusInfo = STATUS_COLORS[status];
+        const statusLabel =
+          (ORDER_STATUS_LABELS as Record<string, string>)[status] || status;
         return (
           <div className="flex justify-center">
-            <Badge className={`${statusInfo.color} border-0`}>
-              {statusInfo.label}
+            <Badge className={getStatusClassName(status as any)}>
+              {statusLabel}
             </Badge>
           </div>
         );
@@ -160,7 +149,7 @@ export default function OrdersTable({
         <div className="text-center">{MakeColumnHeader(column, "Fecha")}</div>
       ),
       cell: ({ row }) => (
-        <div className="text-center text-sm">
+        <div className="text-center">
           {new Date(row.getValue("_creationTime")).toLocaleDateString()}
         </div>
       ),
@@ -174,7 +163,6 @@ export default function OrdersTable({
         return (
           <div className="flex items-center justify-center gap-2">
             <Button
-              className="h-8 w-8 p-0"
               onClick={() => setEditingOrder(order)}
               size="sm"
               variant="ghost"
@@ -184,7 +172,6 @@ export default function OrdersTable({
 
             <AssignDeliveryDialog orderId={order._id}>
               <Button
-                className="h-8 w-8 p-0"
                 disabled={!!order.assignedDeliveryId}
                 size="sm"
                 variant="ghost"
@@ -199,7 +186,7 @@ export default function OrdersTable({
               successMessage="Orden eliminada"
               title="Eliminar orden"
             >
-              <Button className="h-8 w-8 p-0" size="sm" variant="ghost">
+              <Button size="sm" variant="ghost">
                 <Trash2 className="h-4 w-4" />
               </Button>
             </ConfirmDeleteDialog>
