@@ -18,16 +18,16 @@ export default convexAuthNextjsMiddleware(
     const roleCookie = request.cookies.get("role")?.value;
 
     // Redirigir usuario autenticado desde login a su dashboard
-    // if (isSignInPage(request) && isAuthenticated) {
-    //   if (roleCookie === "admin") {
-    //     return nextjsMiddlewareRedirect(request, "/admin/dashboard");
-    //   }
-    //   if (roleCookie === "delivery") {
-    //     return nextjsMiddlewareRedirect(request, "/delivery/dashboard");
-    //   }
+    if (isSignInPage(request) && isAuthenticated) {
+      if (roleCookie === "admin") {
+        return nextjsMiddlewareRedirect(request, "/admin/dashboard");
+      }
+      if (roleCookie === "delivery") {
+        return nextjsMiddlewareRedirect(request, "/delivery/dashboard");
+      }
 
-    //   // return nextjsMiddlewareRedirect(request, "/");
-    // }
+      //   // return nextjsMiddlewareRedirect(request, "/");
+    }
     // // Redirigir usuario no autenticado a login
     if (isProtectedRoute(request) && !isAuthenticated) {
       return nextjsMiddlewareRedirect(request, "/login");

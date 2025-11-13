@@ -36,7 +36,14 @@ export const LoginForm = () => {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const router = useRouter();
 
-  useEffect(() => {}, [user]);
+  useEffect(() => {
+    if (user?.role === "admin") {
+      cookieStore.set("role", "admin");
+    }
+    if (user?.role === "delivery") {
+      cookieStore.set("role", "delivery");
+    }
+  }, [user]);
 
   //
 
