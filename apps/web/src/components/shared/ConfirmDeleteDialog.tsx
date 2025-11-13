@@ -13,15 +13,19 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-export default function ConfirmDeleteDialog({
-  count,
+export const ConfirmDeleteDialog = ({
+  title,
+  description,
   onConfirm,
   children,
+  successMessage = "Operación completada",
 }: {
-  count: number;
+  title: string;
+  description: string;
   onConfirm: () => Promise<void>;
   children: React.ReactNode;
-}) {
+  successMessage?: string;
+}) => {
   const [open, setOpen] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
 
@@ -30,7 +34,7 @@ export default function ConfirmDeleteDialog({
     try {
       await onConfirm();
       setOpen(false);
-      toast.success("Usuarios eliminados");
+      toast.success(successMessage);
     } catch (e) {
       toast.error(String(e));
     } finally {
@@ -43,10 +47,8 @@ export default function ConfirmDeleteDialog({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Eliminar {count} usuario(s)</DialogTitle>
-          <DialogDescription>
-            Esta acción no se puede deshacer. ¿Deseas continuar?
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button
@@ -63,4 +65,4 @@ export default function ConfirmDeleteDialog({
       </DialogContent>
     </Dialog>
   );
-}
+};

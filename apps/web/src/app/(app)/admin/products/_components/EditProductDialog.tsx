@@ -1,20 +1,31 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import type { Doc } from "@my-better-t-app/backend/convex/_generated/dataModel";
 import { useMutation } from "convex/react";
-import type React from "react";
-import { useEffect, useState } from "react";
+import * as React from "react";
+import { useEffect } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
+import type z from "zod";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Field,
+  FieldContent,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { CreateProductSchema } from "@/schemas";
 
 export function EditProductDialog({
   product,
@@ -26,138 +37,188 @@ export function EditProductDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const updateProduct = useMutation(api.products.updateProduct);
-  const [isLoading, setIsLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    name: product.name,
-    description: product.description,
-    price: product.price,
-    quantity: product.quantity,
-    category: product.category,
+  const form = useForm<z.infer<typeof CreateProductSchema>>({
+    resolver: zodResolver(CreateProductSchema),
+    defaultValues: {
+      name: product.name,
+      description: product.description,
+      sku: product.sku ?? "",
+      price: product.price,
+      quantity: product.quantity,
+      category: product.category,
+    },
   });
 
   useEffect(() => {
-    setFormData({
+    form.reset({
       name: product.name,
       description: product.description,
+      sku: product.sku ?? "",
       price: product.price,
       quantity: product.quantity,
       category: product.category,
     });
-  }, [product]);
+  }, [product, form]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
+  async function handleSubmit(data: z.infer<typeof CreateProductSchema>) {
     try {
       await updateProduct({
         productId: product._id,
-        name: formData.name,
-        description: formData.description,
-        price: formData.price,
-        quantity: formData.quantity,
-        category: formData.category,
+        name: data.name,
+        description: data.description,
+        price: data.price,
+        quantity: data.quantity,
+        category: data.category,
       });
+
       onOpenChange(false);
-    } finally {
-      setIsLoading(false);
+      toast.success("Producto actualizado");
+    } catch (error) {
+      toast.error(String(error));
     }
-  };
+  }
+
+  function handleOpenChange(newOpen: boolean) {
+    onOpenChange(newOpen);
+    if (!newOpen) {
+      form.reset();
+    }
+  }
 
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="max-w-lg bg-slate-800 border-slate-700 text-white">
+    <Dialog onOpenChange={handleOpenChange} open={open}>
+      <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit Product</DialogTitle>
-          <DialogDescription className="text-slate-400">
-            Update product information
+          <DialogTitle>Editar producto</DialogTitle>
+          <DialogDescription>
+            Actualiza la información del producto
           </DialogDescription>
         </DialogHeader>
 
-        <form className="space-y-4" onSubmit={handleSubmit}>
-          <div>
-            <Label className="text-slate-300">Product Name</Label>
-            <Input
-              className="bg-slate-700 border-slate-600 text-white"
-              onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
-              }
-              required
-              value={formData.name}
-            />
-          </div>
+        <form className="space-y-4" onSubmit={form.handleSubmit(handleSubmit)}>
+          <Field>
+            <FieldLabel>Nombre del producto</FieldLabel>
+            <FieldContent>
+              <Controller
+                control={form.control}
+                name="name"
+                render={({ field }) => <Input {...field} />}
+              />
+              <FieldError
+                errors={
+                  form.formState.errors.name
+                    ? [form.formState.errors.name]
+                    : undefined
+                }
+              />
+            </FieldContent>
+          </Field>
 
-          <div>
-            <Label className="text-slate-300">Description</Label>
-            <Input
-              className="bg-slate-700 border-slate-600 text-white"
-              onChange={(e) =>
-                setFormData({ ...formData, description: e.target.value })
-              }
-              value={formData.description}
-            />
-          </div>
+          <Field>
+            <FieldLabel>Descripción</FieldLabel>
+            <FieldContent>
+              <Controller
+                control={form.control}
+                name="description"
+                render={({ field }) => <Input {...field} />}
+              />
+              <FieldError
+                errors={
+                  form.formState.errors.description
+                    ? [form.formState.errors.description]
+                    : undefined
+                }
+              />
+            </FieldContent>
+          </Field>
 
           <div className="grid grid-cols-3 gap-4">
-            <div>
-              <Label className="text-slate-300">Category</Label>
-              <Input
-                className="bg-slate-700 border-slate-600 text-white"
-                onChange={(e) =>
-                  setFormData({ ...formData, category: e.target.value })
-                }
-                required
-                value={formData.category}
-              />
-            </div>
-            <div>
-              <Label className="text-slate-300">Price</Label>
-              <Input
-                className="bg-slate-700 border-slate-600 text-white"
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    price: Number.parseFloat(e.target.value),
-                  })
-                }
-                required
-                step="0.01"
-                type="number"
-                value={formData.price}
-              />
-            </div>
-            <div>
-              <Label className="text-slate-300">Quantity</Label>
-              <Input
-                className="bg-slate-700 border-slate-600 text-white"
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    quantity: Number.parseInt(e.target.value),
-                  })
-                }
-                required
-                type="number"
-                value={formData.quantity}
-              />
-            </div>
+            <Field>
+              <FieldLabel>Categoría</FieldLabel>
+              <FieldContent>
+                <Controller
+                  control={form.control}
+                  name="category"
+                  render={({ field }) => <Input {...field} />}
+                />
+                <FieldError
+                  errors={
+                    form.formState.errors.category
+                      ? [form.formState.errors.category]
+                      : undefined
+                  }
+                />
+              </FieldContent>
+            </Field>
+
+            <Field>
+              <FieldLabel>Precio</FieldLabel>
+              <FieldContent>
+                <Controller
+                  control={form.control}
+                  name="price"
+                  render={({ field }) => (
+                    <Input
+                      step="0.01"
+                      type="number"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(Number.parseFloat(e.target.value))
+                      }
+                      value={field.value || ""}
+                    />
+                  )}
+                />
+                <FieldError
+                  errors={
+                    form.formState.errors.price
+                      ? [form.formState.errors.price]
+                      : undefined
+                  }
+                />
+              </FieldContent>
+            </Field>
+
+            <Field>
+              <FieldLabel>Cantidad</FieldLabel>
+              <FieldContent>
+                <Controller
+                  control={form.control}
+                  name="quantity"
+                  render={({ field }) => (
+                    <Input
+                      type="number"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(Number.parseInt(e.target.value))
+                      }
+                      value={field.value || ""}
+                    />
+                  )}
+                />
+                <FieldError
+                  errors={
+                    form.formState.errors.quantity
+                      ? [form.formState.errors.quantity]
+                      : undefined
+                  }
+                />
+              </FieldContent>
+            </Field>
           </div>
 
-          <div className="flex gap-2 justify-end pt-4">
+          <DialogFooter>
             <Button
-              onClick={() => onOpenChange(false)}
-              type="button"
+              disabled={form.formState.isSubmitting}
+              onClick={() => handleOpenChange(false)}
               variant="outline"
             >
-              Cancel
+              Cancelar
             </Button>
-            <Button
-              className="bg-blue-600 hover:bg-blue-700"
-              disabled={isLoading}
-              type="submit"
-            >
-              Save Changes
+            <Button disabled={form.formState.isSubmitting} type="submit">
+              Guardar cambios
             </Button>
-          </div>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

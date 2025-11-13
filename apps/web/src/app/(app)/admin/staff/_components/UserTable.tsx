@@ -1,5 +1,6 @@
 "use client";
 
+import type { Doc } from "@my-better-t-app/backend/convex/_generated/dataModel";
 import {
   type ColumnDef,
   type ColumnFiltersState,
@@ -11,12 +12,20 @@ import {
   useReactTable,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { ChevronDown, MoreHorizontal } from "lucide-react";
+import {
+  ChevronDown,
+  ClipboardSignature,
+  MoreHorizontal,
+  Trash2,
+} from "lucide-react";
 import * as ReactTable from "react";
-import MakeColumnHeader from "@/components/shared/MakeColumnHeader";
-import { TableGenericBody } from "@/components/shared/TableGenericBody";
-import { TableGenericFooter } from "@/components/shared/TableGenericFooter";
-import { TableGenericHeader } from "@/components/shared/TableGenericHead";
+import { toast } from "sonner";
+import {
+  MakeColumnHeader,
+  TableGenericBody,
+  TableGenericFooter,
+  TableGenericHeader,
+} from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -30,17 +39,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Table } from "@/components/ui/table";
-import type { AddUserInput } from "./AddUserDialog";
-import AddUserDialog from "./AddUserDialog";
-import ConfirmDeleteDialog from "./ConfirmDeleteDialog";
+import { ConfirmDeleteDialog } from "../../../../../components/shared";
+import type { AddUserInput } from "./CreateUserDialog";
+import AddUserDialog from "./CreateUserDialog";
 
-export type User = {
-  _id: any;
-  email: string;
-  name: string;
-  role: "admin" | "delivery" | string;
-  _creationTime?: string | number;
-};
+type User = Doc<"users">;
 
 export default function UserTable({
   users,
@@ -109,24 +112,31 @@ export default function UserTable({
         const user = row.original;
 
         return (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button className="h-8 w-8 p-0" variant="ghost">
-                <span className="sr-only">Open menu</span>
-                <MoreHorizontal />
+          <div className="flex items-center gap-2">
+            <Button
+              className="h-8 w-8 p-0"
+              onClick={() => {
+                navigator.clipboard.writeText(String(user._id));
+
+                toast.warning("Id de usuario copiada en el portapapeles");
+              }}
+              size="sm"
+              variant="ghost"
+            >
+              <ClipboardSignature className="h-4 w-4" />
+            </Button>
+
+            <ConfirmDeleteDialog
+              description={`El usuario "${user.name}" será eliminado permanentemente. Esta acción no se puede deshacer.`}
+              onConfirm={() => onDeleteUsers([user._id])}
+              successMessage="Usuario eliminado"
+              title="Eliminar usuario"
+            >
+              <Button className="h-8 w-8 p-0" size="sm" variant="ghost">
+                <Trash2 className="h-4 w-4" />
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-              <DropdownMenuItem
-                onClick={() => navigator.clipboard.writeText(String(user._id))}
-              >
-                Copiar ID
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>Ver usuario</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+            </ConfirmDeleteDialog>
+          </div>
         );
       },
     },
@@ -191,8 +201,10 @@ export default function UserTable({
           <AddUserDialog onSubmit={onCreateUser} />
 
           <ConfirmDeleteDialog
-            count={table.getFilteredSelectedRowModel().rows.length}
+            description="Esta acción no se puede deshacer. ¿Deseas continuar?"
             onConfirm={handleDeleteSelected}
+            successMessage="Usuarios eliminados"
+            title={`Eliminar ${table.getFilteredSelectedRowModel().rows.length} usuario(s)`}
           >
             <Button
               disabled={table.getFilteredSelectedRowModel().rows.length === 0}
@@ -205,7 +217,7 @@ export default function UserTable({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline">
-                Columns <ChevronDown />
+                Columnas <ChevronDown />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">

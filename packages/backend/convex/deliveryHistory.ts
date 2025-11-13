@@ -1,5 +1,5 @@
-import { mutation, query } from "./_generated/server"
-import { v } from "convex/values"
+import { v } from "convex/values";
+import { mutation, query } from "./_generated/server";
 
 export const addDeliveryHistory = mutation({
   args: {
@@ -17,9 +17,9 @@ export const addDeliveryHistory = mutation({
       location: args.location,
       notes: args.notes,
       timestamp: Date.now(),
-    })
+    });
   },
-})
+});
 
 export const getDeliveryHistory = query({
   args: { orderId: v.id("orders") },
@@ -27,6 +27,6 @@ export const getDeliveryHistory = query({
     return await ctx.db
       .query("deliveryHistory")
       .withIndex("by_orderId", (q) => q.eq("orderId", args.orderId))
-      .collect()
+      .collect();
   },
-})
+});

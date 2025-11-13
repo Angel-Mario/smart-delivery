@@ -4,10 +4,7 @@ import type { Column } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { Button } from "../ui/button";
 
-export default function MakeColumnHeader<T>(
-  column: Column<T>,
-  headerName: string
-) {
+export const MakeColumnHeader = <T,>(column: Column<T>, headerName: string) => {
   const isSorted = column.getIsSorted();
 
   return (
@@ -29,4 +26,4 @@ export default function MakeColumnHeader<T>(
       )}
     </Button>
   );
-}
+};

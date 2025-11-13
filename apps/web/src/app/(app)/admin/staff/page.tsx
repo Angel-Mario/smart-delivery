@@ -2,7 +2,7 @@
 
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import { useAction, useMutation, useQuery } from "convex/react";
-import UserTable from "../_components/UserTable";
+import UserTable from "./_components/UserTable";
 
 export type User = {
   _id: any;
@@ -12,7 +12,7 @@ export type User = {
 };
 
 export default function Page() {
-  const users = useQuery(api.users.getUsers) as User[] | null;
+  const users = useQuery(api.users.getUsers);
   const createUser = useAction(api.users.createUser);
   const deleteUser = useMutation(api.users.deleteUser);
 
