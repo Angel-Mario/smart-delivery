@@ -12,13 +12,8 @@ import {
   useReactTable,
   type VisibilityState,
 } from "@tanstack/react-table";
-import {
-  ChevronDown,
-  ClipboardSignature,
-  MoreHorizontal,
-  Trash2,
-} from "lucide-react";
-import * as ReactTable from "react";
+import { ChevronDown, ClipboardSignature, Trash2 } from "lucide-react";
+import * as React from "react";
 import { toast } from "sonner";
 import {
   MakeColumnHeader,
@@ -32,9 +27,6 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
@@ -142,18 +134,19 @@ export default function UserTable({
     },
   ];
 
-  const [sorting, setSorting] = ReactTable.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] =
-    ReactTable.useState<ColumnFiltersState>([]);
+  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    []
+  );
   const [columnVisibility, setColumnVisibility] =
-    ReactTable.useState<VisibilityState>({});
-  const [rowSelection, setRowSelection] = ReactTable.useState({});
-  const [pagination, setPagination] = ReactTable.useState({
+    React.useState<VisibilityState>({});
+  const [rowSelection, setRowSelection] = React.useState({});
+  const [pagination, setPagination] = React.useState({
     pageIndex: 0,
     pageSize: 10,
   });
 
-  const data = ReactTable.useMemo(() => users ?? [], [users]);
+  const data = React.useMemo(() => users ?? [], [users]);
 
   const table = useReactTable({
     data,

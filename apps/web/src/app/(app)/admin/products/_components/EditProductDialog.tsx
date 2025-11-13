@@ -36,6 +36,9 @@ export function EditProductDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const [selectedImage, setSelectedImage] = React.useState<File | null>(null);
+  const [imagePreview, setImagePreview] = React.useState<string | null>(null);
+  const generateUploadUrl = useMutation(api.products.generateUploadUrl);
   const updateProduct = useMutation(api.products.updateProduct);
   const form = useForm<z.infer<typeof CreateProductSchema>>({
     resolver: zodResolver(CreateProductSchema),
@@ -60,8 +63,33 @@ export function EditProductDialog({
     });
   }, [product, form]);
 
+  function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (file) {
+      setSelectedImage(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
   async function handleSubmit(data: z.infer<typeof CreateProductSchema>) {
     try {
+      let imageStorageId: string | undefined;
+
+      if (selectedImage) {
+        const uploadUrl = await generateUploadUrl();
+        const response = await fetch(uploadUrl, {
+          method: "POST",
+          headers: { "Content-Type": selectedImage.type },
+          body: selectedImage,
+        });
+        const { storageId } = await response.json();
+        imageStorageId = storageId;
+      }
+
       await updateProduct({
         productId: product._id,
         name: data.name,
@@ -69,6 +97,7 @@ export function EditProductDialog({
         price: data.price,
         quantity: data.quantity,
         category: data.category,
+        imageStorageId: imageStorageId as any,
       });
 
       onOpenChange(false);
@@ -82,6 +111,8 @@ export function EditProductDialog({
     onOpenChange(newOpen);
     if (!newOpen) {
       form.reset();
+      setSelectedImage(null);
+      setImagePreview(null);
     }
   }
 
@@ -206,6 +237,27 @@ export function EditProductDialog({
               </FieldContent>
             </Field>
           </div>
+
+          <Field>
+            <FieldLabel>Imagen del producto</FieldLabel>
+            <FieldContent>
+              <Input
+                accept="image/*"
+                disabled={form.formState.isSubmitting}
+                onChange={handleImageChange}
+                type="file"
+              />
+              {imagePreview && (
+                <div className="mt-2">
+                  <img
+                    alt="Preview"
+                    className="h-32 w-32 object-cover rounded"
+                    src={imagePreview}
+                  />
+                </div>
+              )}
+            </FieldContent>
+          </Field>
 
           <DialogFooter>
             <Button

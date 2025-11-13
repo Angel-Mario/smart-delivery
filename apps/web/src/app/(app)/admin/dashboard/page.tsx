@@ -54,24 +54,22 @@ export default function AdminDashboard() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <Card className="bg-slate-800 border-slate-700">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-slate-300 text-sm font-medium flex items-center">
+            <CardTitle className=" text-sm font-medium flex items-center">
               <ShoppingCart className="h-4 w-4 mr-2" />
               Total Orders
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-white">
-              {stats.totalOrders}
-            </div>
+            <div className="text-2xl font-bold ">{stats.totalOrders}</div>
             <p className="text-xs text-slate-500 mt-1">All time</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-800 border-slate-700">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-slate-300 text-sm font-medium flex items-center">
+            <CardTitle className=" text-sm font-medium flex items-center">
               <AlertCircle className="h-4 w-4 mr-2" />
               Pending Orders
             </CardTitle>
@@ -84,9 +82,9 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-800 border-slate-700">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-slate-300 text-sm font-medium flex items-center">
+            <CardTitle className=" text-sm font-medium flex items-center">
               <Truck className="h-4 w-4 mr-2" />
               In Transit
             </CardTitle>
@@ -99,17 +97,15 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-800 border-slate-700">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-slate-300 text-sm font-medium flex items-center">
+            <CardTitle className="text-sm font-medium flex items-center">
               <Package className="h-4 w-4 mr-2" />
               Products
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-white">
-              {stats.totalProducts}
-            </div>
+            <div className="text-2xl font-bold">{stats.totalProducts}</div>
             <p className="text-xs text-slate-500 mt-1">
               {stats.lowStock} low stock
             </p>
@@ -118,10 +114,10 @@ export default function AdminDashboard() {
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="bg-slate-800 border-slate-700">
+      {/* <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card className="">
           <CardHeader>
-            <CardTitle className="text-white">
+            <CardTitle className="">
               Order Status Distribution
             </CardTitle>
             <CardDescription className="text-slate-400">
@@ -146,9 +142,9 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-800 border-slate-700">
+        <Card className="">
           <CardHeader>
-            <CardTitle className="text-white">Revenue Overview</CardTitle>
+            <CardTitle className="">Revenue Overview</CardTitle>
             <CardDescription className="text-slate-400">
               Last 30 days
             </CardDescription>
@@ -180,7 +176,7 @@ export default function AdminDashboard() {
             </ResponsiveContainer>
           </CardContent>
         </Card>
-      </div>
+      </div> */}
     </div>
   );
 }

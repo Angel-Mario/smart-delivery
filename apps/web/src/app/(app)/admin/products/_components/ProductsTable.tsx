@@ -12,8 +12,8 @@ import {
   useReactTable,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { ChevronDown, Edit2, Trash2 } from "lucide-react";
-import * as ReactTable from "react";
+import { ChevronDown, Edit2, ImageOff, Trash2 } from "lucide-react";
+import * as React from "react";
 import { ConfirmDeleteDialog, MakeColumnHeader } from "@/components/shared";
 import { TableGenericBody } from "@/components/shared/TableGenericBody";
 import { TableGenericFooter } from "@/components/shared/TableGenericFooter";
@@ -29,10 +29,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Table } from "@/components/ui/table";
-import {
-  type AddProductInput,
-  CreateProductDialog,
-} from "./CreatePoductDialog";
+import { CreateProductDialog } from "./CreatePoductDialog";
 import { EditProductDialog } from "./EditProductDialog";
 
 type Product = Doc<"products">;
@@ -44,8 +41,9 @@ export default function ProductsTable({
   products: Product[];
   onDeleteProducts: (ids: any[]) => Promise<void>;
 }) {
-  const [editingProduct, setEditingProduct] =
-    ReactTable.useState<Product | null>(null);
+  const [editingProduct, setEditingProduct] = React.useState<Product | null>(
+    null
+  );
 
   const getStockStatus = (quantity: number) => {
     if (quantity === 0)
@@ -80,10 +78,36 @@ export default function ProductsTable({
     },
     {
       accessorKey: "sku",
-      header: ({ column }) => MakeColumnHeader(column, "SKU"),
-      cell: ({ row }) => (
-        <span className="font-mono text-sm">{row.getValue("sku")}</span>
+      header: ({ column }) => (
+        <div className="text-center">{MakeColumnHeader(column, "SKU")}</div>
       ),
+      cell: ({ row }) => (
+        <div className="text-center">
+          <span className="font-mono text-sm">{row.getValue("sku")}</span>
+        </div>
+      ),
+    },
+    {
+      id: "image",
+      header: () => <h1 className="text-center">Imagen</h1>,
+      cell: ({ row }) => {
+        const product = row.original as any;
+        return (
+          <div className="flex items-center justify-center py-4">
+            {product.imageUrl ? (
+              <img
+                alt={product.name}
+                className="h-32 w-32 object-cover rounded"
+                src={product.imageUrl}
+              />
+            ) : (
+              <div className="flex h-32 w-32 items-center justify-center rounded bg-muted">
+                <ImageOff className="h-8 w-8 text-muted-foreground" />
+              </div>
+            )}
+          </div>
+        );
+      },
     },
     {
       accessorKey: "name",
@@ -102,35 +126,47 @@ export default function ProductsTable({
     },
     {
       accessorKey: "category",
-      header: ({ column }) => MakeColumnHeader(column, "Categoría"),
-      cell: ({ row }) => row.getValue("category"),
+      header: ({ column }) => (
+        <div className="text-center">
+          {MakeColumnHeader(column, "Categoría")}
+        </div>
+      ),
+      cell: ({ row }) => (
+        <div className="text-center">{row.getValue("category")}</div>
+      ),
     },
     {
       accessorKey: "price",
-      header: ({ column }) => MakeColumnHeader(column, "Precio"),
+      header: ({ column }) => (
+        <div className="text-center">{MakeColumnHeader(column, "Precio")}</div>
+      ),
       cell: ({ row }) => {
         const price = row.getValue("price") as number;
-        return <span className="font-semibold">${price}</span>;
+        return <div className="text-center font-semibold">${price}</div>;
       },
     },
     {
       accessorKey: "quantity",
-      header: ({ column }) => MakeColumnHeader(column, "Stock"),
+      header: ({ column }) => (
+        <div className="text-center">{MakeColumnHeader(column, "Stock")}</div>
+      ),
       cell: ({ row }) => {
         const quantity = row.getValue("quantity") as number;
-        return <span>{quantity} unidades</span>;
+        return <div className="text-center">{quantity}</div>;
       },
     },
     {
       id: "status",
-      header: "Estado",
+      header: () => <div className="text-center">Estado</div>,
       cell: ({ row }) => {
         const product = row.original;
         const stockStatus = getStockStatus(product.quantity);
         return (
-          <Badge className={`${stockStatus.color} border-0`}>
-            {stockStatus.label}
-          </Badge>
+          <div className="flex justify-center">
+            <Badge className={`${stockStatus.color} border-0`}>
+              {stockStatus.label}
+            </Badge>
+          </div>
         );
       },
     },
@@ -141,7 +177,7 @@ export default function ProductsTable({
         const product = row.original;
 
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-center gap-2">
             <Button
               className="h-8 w-8 p-0"
               onClick={() => setEditingProduct(product)}
@@ -167,18 +203,19 @@ export default function ProductsTable({
     },
   ];
 
-  const [sorting, setSorting] = ReactTable.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] =
-    ReactTable.useState<ColumnFiltersState>([]);
+  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    []
+  );
   const [columnVisibility, setColumnVisibility] =
-    ReactTable.useState<VisibilityState>({});
-  const [rowSelection, setRowSelection] = ReactTable.useState({});
-  const [pagination, setPagination] = ReactTable.useState({
+    React.useState<VisibilityState>({});
+  const [rowSelection, setRowSelection] = React.useState({});
+  const [pagination, setPagination] = React.useState({
     pageIndex: 0,
     pageSize: 10,
   });
 
-  const data = ReactTable.useMemo(() => products ?? [], [products]);
+  const data = React.useMemo(() => products ?? [], [products]);
 
   const table = useReactTable({
     data,

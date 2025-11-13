@@ -26,6 +26,7 @@ export default defineSchema({
     price: v.number(),
     quantity: v.number(),
     category: v.string(),
+    imageStorageId: v.optional(v.id("_storage")),
     createdAt: v.number(),
     updatedAt: v.number(),
   }).index("by_sku", ["sku"]),

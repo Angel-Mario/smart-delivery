@@ -30,6 +30,9 @@ export type AddProductInput = z.infer<typeof CreateProductSchema>;
 
 export function CreateProductDialog({}) {
   const [open, setOpen] = React.useState(false);
+  const [selectedImage, setSelectedImage] = React.useState<File | null>(null);
+  const [imagePreview, setImagePreview] = React.useState<string | null>(null);
+  const generateUploadUrl = useMutation(api.products.generateUploadUrl);
   const createProduct = useMutation(api.products.createProduct);
   const form = useForm<z.infer<typeof CreateProductSchema>>({
     resolver: zodResolver(CreateProductSchema),
@@ -43,8 +46,33 @@ export function CreateProductDialog({}) {
     },
   });
 
+  function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (file) {
+      setSelectedImage(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
   async function handleSubmit(data: z.infer<typeof CreateProductSchema>) {
     try {
+      let imageStorageId: string | undefined;
+
+      if (selectedImage) {
+        const uploadUrl = await generateUploadUrl();
+        const response = await fetch(uploadUrl, {
+          method: "POST",
+          headers: { "Content-Type": selectedImage.type },
+          body: selectedImage,
+        });
+        const { storageId } = await response.json();
+        imageStorageId = storageId;
+      }
+
       await createProduct({
         name: data.name,
         description: data.description,
@@ -52,9 +80,11 @@ export function CreateProductDialog({}) {
         price: data.price,
         quantity: data.quantity,
         category: data.category,
+        imageStorageId: imageStorageId as any,
       });
 
       toast.success("Producto creado");
+      handleOpenChange(false);
     } catch (error) {
       toast.error(String(error));
     }
@@ -64,6 +94,8 @@ export function CreateProductDialog({}) {
     setOpen(newOpen);
     if (!newOpen) {
       form.reset();
+      setSelectedImage(null);
+      setImagePreview(null);
     }
   }
 
@@ -221,6 +253,27 @@ export function CreateProductDialog({}) {
               </FieldContent>
             </Field>
           </div>
+
+          <Field>
+            <FieldLabel>Imagen del producto</FieldLabel>
+            <FieldContent>
+              <Input
+                accept="image/*"
+                disabled={form.formState.isSubmitting}
+                onChange={handleImageChange}
+                type="file"
+              />
+              {imagePreview && (
+                <div className="mt-2">
+                  <img
+                    alt="Preview"
+                    className="h-32 w-32 object-cover rounded"
+                    src={imagePreview}
+                  />
+                </div>
+              )}
+            </FieldContent>
+          </Field>
 
           <DialogFooter>
             <Button
