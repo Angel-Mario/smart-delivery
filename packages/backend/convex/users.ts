@@ -1,7 +1,6 @@
 import { getAuthSessionId, getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import { Id } from "./_generated/dataModel";
 // import { randomBytes } from "crypto";
 import { action, mutation, query } from "./_generated/server";
 
