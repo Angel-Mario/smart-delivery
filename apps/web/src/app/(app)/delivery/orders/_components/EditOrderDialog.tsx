@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import type { Doc } from "@my-better-t-app/backend/convex/_generated/dataModel";
 import { useMutation } from "convex/react";
-import * as React from "react";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -110,8 +109,9 @@ export function EditOrderDialog({
             <Field>
               <FieldLabel>Nombre del Cliente</FieldLabel>
               <FieldContent>
-                <Controller disabled
+                <Controller
                   control={form.control}
+                  disabled
                   name="customerName"
                   render={({ field }) => <Input {...field} />}
                 />
@@ -128,8 +128,9 @@ export function EditOrderDialog({
             <Field>
               <FieldLabel>Email</FieldLabel>
               <FieldContent>
-                <Controller disabled
+                <Controller
                   control={form.control}
+                  disabled
                   name="customerEmail"
                   render={({ field }) => <Input {...field} />}
                 />
@@ -148,8 +149,9 @@ export function EditOrderDialog({
             <Field>
               <FieldLabel>Teléfono</FieldLabel>
               <FieldContent>
-                <Controller disabled
+                <Controller
                   control={form.control}
+                  disabled
                   name="customerPhone"
                   render={({ field }) => <Input {...field} />}
                 />
@@ -199,8 +201,9 @@ export function EditOrderDialog({
           <Field>
             <FieldLabel>Dirección de Entrega</FieldLabel>
             <FieldContent>
-              <Controller disabled
+              <Controller
                 control={form.control}
+                disabled
                 name="deliveryAddress"
                 render={({ field }) => <Input {...field} />}
               />
@@ -217,8 +220,9 @@ export function EditOrderDialog({
           <Field>
             <FieldLabel>Monto Total</FieldLabel>
             <FieldContent>
-              <Controller disabled
+              <Controller
                 control={form.control}
+                disabled
                 name="totalAmount"
                 render={({ field }) => (
                   <Input

@@ -41,7 +41,7 @@ export async function POST(req: Request) {
     res.cookies.set({
       name: "role",
       value: String(role),
-      httpOnly: true,
+      httpOnly: false,
       sameSite: "lax",
       path: "/",
       maxAge: 60 * 60 * 24 * 7, // 1 semana, ajustar si quieres
