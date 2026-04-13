@@ -1,19 +1,10 @@
 "use client";
+// @no-compiler
+"use no memo";
 
 import type { Doc } from "@my-better-t-app/backend/convex/_generated/dataModel";
-import {
-  type ColumnDef,
-  type ColumnFiltersState,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  type SortingState,
-  useReactTable,
-  type VisibilityState,
-} from "@tanstack/react-table";
+import { type ColumnDef } from "@tanstack/react-table";
 import { ChevronDown, ClipboardSignature, Trash2 } from "lucide-react";
-import * as React from "react";
 import { toast } from "sonner";
 import {
   MakeColumnHeader,
@@ -31,6 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Table } from "@/components/ui/table";
+import { useGenericTable } from "@/hooks/useGenericTable";
 import { ConfirmDeleteDialog } from "../../../../../components/shared";
 import type { AddUserInput } from "./CreateUserDialog";
 import AddUserDialog from "./CreateUserDialog";
@@ -134,49 +126,12 @@ export default function UserTable({
     },
   ];
 
-  const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
-  );
-  const [columnVisibility, setColumnVisibility] =
-    React.useState<VisibilityState>({});
-  const [rowSelection, setRowSelection] = React.useState({});
-  const [pagination, setPagination] = React.useState({
-    pageIndex: 0,
-    pageSize: 10,
-  });
-
-  const data = React.useMemo(() => users ?? [], [users]);
-
-  const table = useReactTable({
-    data,
+  const { table, handleDeleteSelected, pagination } = useGenericTable({
+    data: users,
     columns,
-    pageCount: Math.ceil((data?.length ?? 0) / pagination.pageSize),
-    onPaginationChange: setPagination,
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
-    state: {
-      sorting,
-      columnFilters,
-      columnVisibility,
-      rowSelection,
-      pagination,
-    },
+    onDeleteDataItem: onDeleteUsers,
+    initialPageSize: 10,
   });
-
-  async function handleDeleteSelected() {
-    const selectedRows = table.getFilteredSelectedRowModel().rows;
-    if (!selectedRows.length) return;
-    const ids = selectedRows.map((r) => r.original._id);
-    await onDeleteUsers(ids);
-    setRowSelection({});
-  }
 
   return (
     <div className="w-full">

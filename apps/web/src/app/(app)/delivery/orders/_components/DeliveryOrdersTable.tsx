@@ -1,26 +1,17 @@
 "use client";
+// @no-compiler
+"use no memo";
 
 import type { Doc } from "@my-better-t-app/backend/convex/_generated/dataModel";
-import {
-  type ColumnDef,
-  type ColumnFiltersState,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  type SortingState,
-  useReactTable,
-  type VisibilityState,
-} from "@tanstack/react-table";
-import { ChevronDown, Edit2, Trash2, Truck } from "lucide-react";
+import { type ColumnDef } from "@tanstack/react-table";
+import { ChevronDown, Edit2 } from "lucide-react";
 import * as React from "react";
-import { ConfirmDeleteDialog, MakeColumnHeader } from "@/components/shared";
+import { MakeColumnHeader } from "@/components/shared";
 import { TableGenericBody } from "@/components/shared/TableGenericBody";
 import { TableGenericFooter } from "@/components/shared/TableGenericFooter";
 import { TableGenericHeader } from "@/components/shared/TableGenericHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -29,6 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Table } from "@/components/ui/table";
+import { useGenericTable } from "@/hooks/useGenericTable";
 import {
   getStatusClassName,
   ORDER_STATUS_LABELS,
@@ -37,11 +29,7 @@ import { EditOrderDialog } from "./EditOrderDialog";
 
 type Order = Doc<"orders">;
 
-export default function DeliveryOrdersTable({
-  orders,
-}: {
-  orders: Order[];
-}) {
+export default function DeliveryOrdersTable({ orders }: { orders: Order[] }) {
   const [editingOrder, setEditingOrder] = React.useState<Order | null>(null);
 
   const columns: ColumnDef<Order>[] = [
@@ -143,47 +131,16 @@ export default function DeliveryOrdersTable({
             >
               <Edit2 className="h-4 w-4" />
             </Button>
-
           </div>
         );
       },
     },
   ];
-
-  const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
-  );
-  const [columnVisibility, setColumnVisibility] =
-    React.useState<VisibilityState>({});
-  const [rowSelection, setRowSelection] = React.useState({});
-  const [pagination, setPagination] = React.useState({
-    pageIndex: 0,
-    pageSize: 10,
-  });
-
-  const data = React.useMemo(() => orders ?? [], [orders]);
-
-  const table = useReactTable({
-    data,
+  const { table, pagination } = useGenericTable({
+    data: orders,
     columns,
-    pageCount: Math.ceil((data?.length ?? 0) / pagination.pageSize),
-    onPaginationChange: setPagination,
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
-    state: {
-      sorting,
-      columnFilters,
-      columnVisibility,
-      rowSelection,
-      pagination,
-    },
+    onDeleteDataItem: undefined,
+    initialPageSize: 10,
   });
 
   return (
@@ -202,9 +159,6 @@ export default function DeliveryOrdersTable({
           />
 
           <div className="ml-auto flex items-center gap-2">
-        
-
-
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline">

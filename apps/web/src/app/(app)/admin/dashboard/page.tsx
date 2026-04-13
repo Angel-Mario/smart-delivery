@@ -58,12 +58,12 @@ export default function AdminDashboard() {
           <CardHeader className="pb-2">
             <CardTitle className=" text-sm font-medium flex items-center">
               <ShoppingCart className="h-4 w-4 mr-2" />
-              Total Orders
+              Ordenes Totales
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold ">{stats.totalOrders}</div>
-            <p className="text-xs text-slate-500 mt-1">All time</p>
+            <p className="text-xs text-slate-500 mt-1">Todo el tiempo</p>
           </CardContent>
         </Card>
 
@@ -71,14 +71,16 @@ export default function AdminDashboard() {
           <CardHeader className="pb-2">
             <CardTitle className=" text-sm font-medium flex items-center">
               <AlertCircle className="h-4 w-4 mr-2" />
-              Pending Orders
+              Órdenes pendientes
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-yellow-400">
               {stats.pendingOrders}
             </div>
-            <p className="text-xs text-slate-500 mt-1">Awaiting confirmation</p>
+            <p className="text-xs text-slate-500 mt-1">
+              Esperando confirmación
+            </p>
           </CardContent>
         </Card>
 
@@ -86,14 +88,14 @@ export default function AdminDashboard() {
           <CardHeader className="pb-2">
             <CardTitle className=" text-sm font-medium flex items-center">
               <Truck className="h-4 w-4 mr-2" />
-              In Transit
+              En tránsito
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-blue-400">
               {stats.inTransit}
             </div>
-            <p className="text-xs text-slate-500 mt-1">On the way</p>
+            <p className="text-xs text-slate-500 mt-1">En camino</p>
           </CardContent>
         </Card>
 
@@ -101,7 +103,7 @@ export default function AdminDashboard() {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium flex items-center">
               <Package className="h-4 w-4 mr-2" />
-              Products
+              Productos
             </CardTitle>
           </CardHeader>
           <CardContent>

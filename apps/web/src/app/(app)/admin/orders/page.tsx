@@ -9,9 +9,9 @@ export default function Page() {
 
   const deleteOrder = useMutation(api.orders.deleteOrder);
 
-  async function handleDelete(ids: any[]) {
+  const handleDelete = async (ids: any[]) => {
     await Promise.all(ids.map((id) => deleteOrder({ orderId: id })));
-  }
+  };
 
   return (
     <div className="w-full">

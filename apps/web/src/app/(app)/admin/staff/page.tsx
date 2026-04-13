@@ -1,4 +1,6 @@
 "use client";
+// @no-compiler
+"use no memo";
 
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import { useAction, useMutation, useQuery } from "convex/react";
